@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { daysBetween, formatDate } from '../../domain/dates';
 import type { Derived } from '../../domain/status';
 import { ASSESSORS, ROLE_LABEL, type Opinion, type Point } from '../../domain/types';
-import { ago, Link, plural, roleName, StatusBadge } from '../components';
+import { ago, left, Link, plural, roleName, StatusBadge } from '../components';
 import { useApp } from '../context';
 import { AnswerForm, GrantForm, OpinionForm, ProfessionalsForm, ProtocolForm, RenewalForm } from './forms';
 
@@ -50,23 +50,28 @@ export function Detail({ id }: { id: string }) {
 
 function Holder({ point, derived }: { point: Point; derived: Derived }) {
   const { today } = useApp();
-  const byRole = derived.tasks.map((t) => (
-    <span key={t.role} className={t.days > 30 ? 'late' : undefined}>
-      Com {roleName(t.role, point.uls)} {ago(t.days)}
-    </span>
-  ));
-  if (byRole.length) return <span className="holder">{byRole}</span>;
-  if (derived.validUntil) {
-    const left = daysBetween(today, derived.validUntil);
+  const remaining = derived.validUntil ? daysBetween(today, derived.validUntil) : 0;
+  const validity = derived.validUntil && `Válido até ${formatDate(derived.validUntil)} (${left(remaining)})`;
+  if (derived.status === 'a_renovar') {
     return (
       <span className="holder">
-        <span>
-          Válido até {formatDate(derived.validUntil)} (faltam {plural(left, 'dia', 'dias')})
-        </span>
+        <span>{validity}</span>
+        <span>Vistoria com {point.uls}</span>
       </span>
     );
   }
-  return null;
+  if (derived.tasks.length) {
+    return (
+      <span className="holder">
+        {derived.tasks.map((t) => (
+          <span key={t.role} className={t.days > 30 ? 'late' : undefined}>
+            Com {roleName(t.role, point.uls)} {ago(t.days)}
+          </span>
+        ))}
+      </span>
+    );
+  }
+  return validity && derived.status === 'ativo' ? <span className="holder">{validity}</span> : null;
 }
 
 type StepState = 'done' | 'current' | 'todo' | 'stopped';
@@ -119,7 +124,7 @@ function ActionPanel({ point, derived }: { point: Point; derived: Derived }) {
 
   if (task) {
     return (
-      <Panel title={task.kind === 'setup' ? 'Falta o protocolo ou a lista de profissionais' : task.todo}>
+      <Panel title={task.todo}>
         {task.kind === 'opinion' && <OpinionForm point={point} />}
         {task.kind === 'answer' &&
           ASSESSORS.filter((a) => point.opinions[a].status === 'elementos').map((a) => (
@@ -152,7 +157,8 @@ function ActionPanel({ point, derived }: { point: Point; derived: Derived }) {
       {others.map((t) => (
         <div key={t.role} className="handoff">
           <p>
-            {t.todo}. Está com {roleName(t.role, point.uls)} {ago(t.days)}.
+            Falta: {t.todo.charAt(0).toLowerCase() + t.todo.slice(1)}
+            {derived.status !== 'a_renovar' && ` (${ago(t.days)})`}.
           </p>
           <button
             type="button"

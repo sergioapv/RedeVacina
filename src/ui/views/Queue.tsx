@@ -1,7 +1,7 @@
-import { formatDate } from '../../domain/dates';
+import { daysBetween, formatDate } from '../../domain/dates';
 import { IN_PROGRESS, type Status, type TaskKind } from '../../domain/status';
 import { ROLE_LABEL, type Role } from '../../domain/types';
-import { ago, Link, plural, roleName, StatusBadge } from '../components';
+import { ago, left, Link, plural, roleName, StatusBadge } from '../components';
 import { useApp } from '../context';
 
 const BUTTON: Record<TaskKind, string> = {
@@ -13,7 +13,7 @@ const BUTTON: Record<TaskKind, string> = {
 };
 
 export function Queue() {
-  const { rows, role, uls, viewAs, go } = useApp();
+  const { rows, role, uls, today, viewAs, go } = useApp();
   const count = (statuses: readonly Status[]) => rows.filter((r) => statuses.includes(r.derived.status)).length;
   const summary = [
     { to: 'lista-ativos', n: count(['ativo']), label: 'ativos' },
@@ -38,7 +38,9 @@ export function Queue() {
     }))
     .filter((x) => x.n > 0);
 
-  const late = tasks.filter((t) => t.task.days > 30).length;
+  // Dentro do prazo de renovação o que interessa é quanto falta, e ainda não há atraso.
+  const isLate = (t: (typeof tasks)[number]) => t.derived.status !== 'a_renovar' && t.task.days > 30;
+  const late = tasks.filter(isLate).length;
 
   return (
     <>
@@ -79,37 +81,40 @@ export function Queue() {
         </div>
       ) : (
         <ol className="queue">
-          {tasks.map(({ point, derived, task }) => (
-            <li key={point.id}>
-              <div className="queue-what">
-                <h2>
-                  <Link to={`ponto-${point.id}`}>{point.name}</Link>
-                </h2>
-                <p className="meta">
-                  {point.municipality}
-                  {role !== 'ULS' && ` · ${point.uls}`}
+          {tasks.map((item) => {
+            const { point, derived, task } = item;
+            return (
+              <li key={point.id}>
+                <div className="queue-what">
+                  <h2>
+                    <Link to={`ponto-${point.id}`}>{point.name}</Link>
+                  </h2>
+                  <p className="meta">
+                    {point.municipality}
+                    {role !== 'ULS' && ` · ${point.uls}`}
+                  </p>
+                </div>
+                <div className="queue-todo">
+                  <p>{task.todo}</p>
+                  <p className="meta">
+                    <StatusBadge status={derived.status} />
+                    {task.kind === 'renewal' && derived.validUntil && <span> Validade: {formatDate(derived.validUntil)}</span>}
+                  </p>
+                </div>
+                <p className={`waiting${isLate(item) ? ' late' : ''}`}>
+                  {isLate(item) && (
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M8 1.500 15 14H1ZM8 6.500v3M8 11.800v.1" />
+                    </svg>
+                  )}
+                  {derived.status === 'a_renovar' ? left(daysBetween(today, derived.validUntil!)) : ago(task.days)}
                 </p>
-              </div>
-              <div className="queue-todo">
-                <p>{task.todo}</p>
-                <p className="meta">
-                  <StatusBadge status={derived.status} />
-                  {task.kind === 'renewal' && derived.validUntil && <span> Validade: {formatDate(derived.validUntil)}</span>}
-                </p>
-              </div>
-              <p className={`waiting${task.days > 30 ? ' late' : ''}`}>
-                {task.days > 30 && (
-                  <svg viewBox="0 0 16 16" aria-hidden="true">
-                    <path d="M8 1.500 15 14H1ZM8 6.500v3M8 11.800v.1" />
-                  </svg>
-                )}
-                {ago(task.days)}
-              </p>
-              <button type="button" className="button" onClick={() => go(`ponto-${point.id}`)}>
-                {BUTTON[task.kind]}
-              </button>
-            </li>
-          ))}
+                <button type="button" className="button" onClick={() => go(`ponto-${point.id}`)}>
+                  {BUTTON[task.kind]}
+                </button>
+              </li>
+            );
+          })}
         </ol>
       )}
     </>

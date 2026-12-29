@@ -58,7 +58,7 @@ export function OpinionForm({ point }: { point: Point }) {
   return (
     <Form onSubmit={send}>
       <fieldset className="choices">
-        <legend>Parecer da {ROLE_LABEL[role]}</legend>
+        <legend className="visually-hidden">Parecer da {ROLE_LABEL[role]}</legend>
         {VERDICTS.map((v) => (
           <label key={v.value} className="choice">
             <input

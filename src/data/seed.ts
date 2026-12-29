@@ -27,6 +27,8 @@ interface Spec {
   staff?: [number, number];
   /** [há quantos dias, quantos recebem acesso] */
   grant?: [number, number];
+  /** Profissionais juntos mais tarde, ainda sem acesso: [há quantos dias, quantos] */
+  newStaff?: [number, number];
   /** Vistorias de renovação: [há quantos dias, conforme?, nota] */
   renewals?: [number, boolean, string?][];
 }
@@ -224,8 +226,9 @@ export function buildSeed(now: Date): Point[] {
       dgs: [[240, 'favoravel']],
       desns: [[238, 'favoravel']],
       protocol: 220,
-      staff: [215, 3],
+      staff: [215, 2],
       grant: [205, 2],
+      newStaff: [9, 1],
     },
     {
       name: 'Lar Colina dos Contos',
@@ -368,9 +371,13 @@ function buildPoint(spec: Spec, index: number, ago: (n: number) => ISODate): Poi
   for (const [d, verdict, note = ''] of desns) steps.push([d, { type: 'opinion', verdict, note }, { role: 'DESNS' }]);
   for (const [d, to, note] of spec.answers ?? []) steps.push([d, { type: 'answer', to, note, attachmentName: '' }, uls]);
   if (spec.protocol !== undefined) steps.push([spec.protocol, { type: 'protocol', signedOn: ago(spec.protocol) }, uls]);
-  if (spec.staff) {
-    const [d, count] = spec.staff;
-    const list: ProfessionalInput[] = Array.from({ length: count }, (_, i) => {
+  // Os envios partilham a numeração, para as cédulas não se repetirem.
+  let sent = 0;
+  for (const batch of [spec.staff, spec.newStaff]) {
+    if (!batch) continue;
+    const [d, count] = batch;
+    const list: ProfessionalInput[] = Array.from({ length: count }, () => {
+      const i = sent++;
       const n = index * 4 + i;
       return {
         name: `${FIRST[n % FIRST.length]} ${LAST[(n + i) % LAST.length]}`,

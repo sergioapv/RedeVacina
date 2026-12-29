@@ -104,6 +104,7 @@ export function App() {
       const point = await store.apply(id, action, actor);
       await reload();
       announce(done, point);
+      window.scrollTo(0, 0); // mostrar o novo estado, no topo da ficha
       return point;
     },
     create: async (input) => {

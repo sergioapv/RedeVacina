@@ -91,6 +91,8 @@ export function StatusBadge({ status }: { status: Status }) {
 
 export const ago = (days: number) => (days === 0 ? 'desde hoje' : days === 1 ? 'há 1 dia' : `há ${days} dias`);
 
+export const left = (days: number) => (days === 0 ? 'termina hoje' : days === 1 ? 'falta 1 dia' : `faltam ${days} dias`);
+
 export const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 export function roleName(role: Role, uls: string): string {
