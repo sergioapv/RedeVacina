@@ -20,14 +20,24 @@ export function List() {
         <p>Resulta diretamente dos pedidos. Ninguém a preenche à parte.</p>
       </div>
 
-      <form className="filters" role="search" onSubmit={(e) => e.preventDefault()}>
+      <div className="filters" role="search">
         <div className="field wide">
           <label htmlFor="pesquisa">Procurar por nome ou concelho</label>
-          <input id="pesquisa" type="search" autoComplete="off" value={filters.query} onChange={(e) => setFilters({ ...filters, query: e.target.value })} />
+          <input
+            id="pesquisa"
+            type="search"
+            autoComplete="off"
+            value={filters.query}
+            onChange={(e) => setFilters({ ...filters, query: e.target.value })}
+          />
         </div>
         <div className="field">
           <label htmlFor="f-estado">Estado</label>
-          <select id="f-estado" value={filters.state} onChange={(e) => setFilters({ ...filters, state: e.target.value as StateFilter })}>
+          <select
+            id="f-estado"
+            value={filters.state}
+            onChange={(e) => setFilters({ ...filters, state: e.target.value as StateFilter })}
+          >
             <option value="autorizados">Autorizados</option>
             <option value="todos">Todos</option>
             <option value="curso">Em curso</option>
@@ -56,7 +66,7 @@ export function List() {
             ))}
           </select>
         </div>
-      </form>
+      </div>
 
       <div className="list-bar">
         <p aria-live="polite">
@@ -91,7 +101,11 @@ export function List() {
               <p className="state">
                 <StatusBadge status={derived.status} />
               </p>
-              <p className="meta until">{derived.validUntil && derived.status !== 'aguarda_protocolo' && derived.status !== 'aguarda_spms' ? `Validade: ${formatDate(derived.validUntil)}` : ''}</p>
+              <p className="meta until">
+                {derived.validUntil && derived.status !== 'aguarda_protocolo' && derived.status !== 'aguarda_spms'
+                  ? `Validade: ${formatDate(derived.validUntil)}`
+                  : ''}
+              </p>
             </li>
           ))}
         </ul>
@@ -135,22 +149,26 @@ function CsvDialog({ csv, filename, onClose }: { csv: string; filename: string; 
 
   return (
     <Dialog title="Exportar CSV" onClose={onClose}>
-      <p className="meta">Separado por ponto e vírgula, pronto a abrir no Excel.</p>
-      <textarea ref={text} readOnly rows={8} value={csv.replace(/^\uFEFF/, '')} aria-label="Conteúdo do CSV" wrap="off" />
-      <p role="status" className="meta">
-        {message}
-      </p>
-      <div className="row-buttons">
-        <button type="button" className="button" onClick={copy}>
-          Copiar
-        </button>
-        <button type="button" className="button secondary" onClick={download}>
-          Descarregar
-        </button>
-        <form method="dialog">
-          <button className="button quiet">Fechar</button>
-        </form>
-      </div>
+      {(close) => (
+        <>
+          <p className="meta">Separado por ponto e vírgula, pronto a abrir no Excel.</p>
+          <textarea ref={text} readOnly rows={8} value={csv.replace(/^\uFEFF/, '')} aria-label="Conteúdo do CSV" wrap="off" />
+          <p role="status" className="meta">
+            {message}
+          </p>
+          <div className="row-buttons">
+            <button type="button" className="button" onClick={copy}>
+              Copiar
+            </button>
+            <button type="button" className="button secondary" onClick={download}>
+              Descarregar
+            </button>
+            <button type="button" className="button quiet" onClick={close}>
+              Fechar
+            </button>
+          </div>
+        </>
+      )}
     </Dialog>
   );
 }

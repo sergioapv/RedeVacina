@@ -32,7 +32,10 @@ export function Queue() {
 
   const elsewhere = (['ULS', 'DGS', 'DESNS', 'SPMS'] as Role[])
     .filter((r) => r !== role)
-    .map((r) => ({ role: r, n: rows.filter((x) => x.derived.tasks.some((t) => t.role === r && (r !== 'ULS' || x.point.uls === uls))).length }))
+    .map((r) => ({
+      role: r,
+      n: rows.filter((x) => x.derived.tasks.some((t) => t.role === r && (r !== 'ULS' || x.point.uls === uls))).length,
+    }))
     .filter((x) => x.n > 0);
 
   const late = tasks.filter((t) => t.task.days > 30).length;

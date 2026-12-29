@@ -1,10 +1,19 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import type { Status } from '../domain/status';
 import { STATUS_LABEL } from '../domain/status';
 import { ROLE_LABEL, type Role } from '../domain/types';
 import { useApp } from './context';
 
-export function Link({ to, children, ...rest }: { to: string; children: ReactNode; className?: string; 'aria-current'?: 'page' }) {
+export function Link({
+  to,
+  children,
+  ...rest
+}: {
+  to: string;
+  children: ReactNode;
+  className?: string;
+  'aria-current'?: 'page';
+}) {
   const { go } = useApp();
   return (
     <a
@@ -125,7 +134,13 @@ export function Attachment({ label, value, onChange }: { label: string; value: s
     <Field label={label} hint="No protótipo só fica registado o nome do ficheiro.">
       {(props) => (
         <div className="attachment">
-          <input {...props} ref={ref} type="file" className="visually-hidden" onChange={(e) => onChange(e.target.files?.[0]?.name ?? '')} />
+          <input
+            {...props}
+            ref={ref}
+            type="file"
+            className="visually-hidden"
+            onChange={(e) => onChange(e.target.files?.[0]?.name ?? '')}
+          />
           <button type="button" className="button secondary" onClick={() => ref.current?.click()}>
             {value ? 'Trocar ficheiro' : 'Escolher ficheiro'}
           </button>
@@ -150,7 +165,33 @@ export function Attachment({ label, value, onChange }: { label: string; value: s
   );
 }
 
-export function Dialog({ title, onClose, children }: { title: string; onClose(): void; children: ReactNode }) {
+/**
+ * Formulário sem submissão nativa: um iframe em sandbox sem "allow-forms" bloqueia-a.
+ * O botão principal é type="button" e chama onSubmit; a tecla Enter nos campos faz o mesmo.
+ */
+export function Form({ onSubmit, children, formRef }: { onSubmit(): void; children: ReactNode; formRef?: Ref<HTMLFormElement> }) {
+  const onKeyDown = (e: KeyboardEvent) => {
+    const field = e.target;
+    if (e.key !== 'Enter' || !(field instanceof HTMLInputElement) || field.type === 'file') return;
+    e.preventDefault();
+    onSubmit();
+  };
+  return (
+    <form ref={formRef} noValidate onSubmit={(e) => e.preventDefault()} onKeyDown={onKeyDown}>
+      {children}
+    </form>
+  );
+}
+
+export function Dialog({
+  title,
+  onClose,
+  children,
+}: {
+  title: string;
+  onClose(): void;
+  children: (close: () => void) => ReactNode;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
   useEffect(() => {
@@ -160,7 +201,7 @@ export function Dialog({ title, onClose, children }: { title: string; onClose():
   return (
     <dialog ref={ref} aria-labelledby={id} onClose={onClose}>
       <h2 id={id}>{title}</h2>
-      {children}
+      {children(() => ref.current?.close())}
     </dialog>
   );
 }

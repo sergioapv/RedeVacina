@@ -2,7 +2,11 @@ import { AUTHORISED, IN_PROGRESS, type Derived, type Status } from './status';
 import type { Point } from './types';
 
 export const fold = (s: string) =>
-  s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
+  s
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .trim();
 
 /** 'autorizados' é a vista por omissão da lista oficial. */
 export type StateFilter = 'autorizados' | 'curso' | 'todos' | Status;

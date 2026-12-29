@@ -111,7 +111,12 @@ export function deriveStatus(point: Point, today: ISODate): Derived {
   const pending = point.professionals.filter((p) => !p.accessGrantedOn);
   if (pending.length) {
     const since = pending.map((p) => maxDate(ready, p.addedOn)).sort()[0]!;
-    add('SPMS', 'grant', `Conceder acesso a ${pending.length === 1 ? '1 profissional' : `${pending.length} profissionais`}`, since);
+    add(
+      'SPMS',
+      'grant',
+      `Conceder acesso a ${pending.length === 1 ? '1 profissional' : `${pending.length} profissionais`}`,
+      since,
+    );
   }
   if (pending.length === point.professionals.length) return done('aguarda_spms');
 

@@ -64,7 +64,8 @@ main:focus, h2:focus { outline: none; }
 .meta, .hint, small { color: var(--muted); font-size: 0.875rem; }
 .note { color: var(--ink); font-size: 0.9375rem; border-left: 3px solid var(--line); padding-left: 0.625rem; white-space: pre-line; }
 .late { color: var(--late); }
-.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.visually-hidden { position: absolute !important; width: 1px !important; height: 1px !important; min-height: 0 !important; padding: 0 !important; border: 0 !important; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.attachment, .circuit li { position: relative; }
 .skip { position: absolute; left: -999rem; min-height: 44px; }
 .skip:focus { left: 0.5rem; top: 0.5rem; z-index: 30; }
 
@@ -113,7 +114,6 @@ main > .heading:first-child, .narrow > .heading:first-child { margin-top: 0.25re
 .button.quiet { background: transparent; border-color: transparent; color: var(--base); text-decoration: underline; padding-inline: 0.5rem; }
 .button:disabled { opacity: 0.5; cursor: default; }
 .row-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
-.row-buttons form { display: contents; }
 
 input:not([type='checkbox']):not([type='radio']), select, textarea {
   width: 100%; min-width: 0; min-height: 44px; padding: 0.5rem 0.625rem;
@@ -126,7 +126,7 @@ textarea { resize: vertical; }
 .field { display: grid; gap: 0.25rem; min-width: 0; }
 .field > label, legend { font-weight: 600; font-size: 0.9375rem; }
 .error { color: var(--late); font-weight: 600; font-size: 0.9375rem; }
-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.875rem; }
+.filters, form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.875rem; }
 form > .button { justify-self: start; }
 fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 legend { padding: 0; margin-bottom: 0.375rem; }

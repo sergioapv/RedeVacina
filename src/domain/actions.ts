@@ -37,7 +37,10 @@ function checkInspection(i: InspectionInput, today: ISODate): void {
   checkPastDate(i.date, today, 'a data da vistoria');
   check(i.checklist.length > 0, 'A checklist da vistoria está vazia.');
   if (i.outcome === 'conforme') {
-    check(i.checklist.every((c) => c.ok), 'Para registar como conforme, todos os pontos da checklist têm de estar verificados.');
+    check(
+      i.checklist.every((c) => c.ok),
+      'Para registar como conforme, todos os pontos da checklist têm de estar verificados.',
+    );
   } else {
     check(i.notes.trim(), 'Indique o que não está conforme.');
   }
@@ -139,18 +142,31 @@ export function applyAction(point: Point, action: Action, actor: Actor, now: Dat
         const key = licence.toLowerCase();
         check(!licences.has(key), `A cédula ${licence} está repetida.`);
         licences.add(key);
-        return { id: `${point.id}-p${point.professionals.length + i + 1}`, name, licence, job, addedOn: today, accessGrantedOn: null };
+        return {
+          id: `${point.id}-p${point.professionals.length + i + 1}`,
+          name,
+          licence,
+          job,
+          addedOn: today,
+          accessGrantedOn: null,
+        };
       });
       const text = added.length === 1 ? 'Enviou 1 profissional' : `Enviou ${added.length} profissionais`;
       return withEvent({ ...point, professionals: [...point.professionals, ...added] }, actor, now, text);
     }
     case 'grant': {
       check(actor.role === 'SPMS', 'Só a SPMS concede acesso à plataforma.');
-      check(derived.tasks.some((t) => t.kind === 'grant'), 'Faltam passos antes de conceder acesso.');
+      check(
+        derived.tasks.some((t) => t.kind === 'grant'),
+        'Faltam passos antes de conceder acesso.',
+      );
       const pending = point.professionals.filter((p) => !p.accessGrantedOn);
       const ids = action.ids === 'all' ? pending.map((p) => p.id) : action.ids;
       check(ids.length > 0, 'Escolha pelo menos um profissional.');
-      check(ids.every((id) => pending.some((p) => p.id === id)), 'Há profissionais que já têm acesso ou não existem.');
+      check(
+        ids.every((id) => pending.some((p) => p.id === id)),
+        'Há profissionais que já têm acesso ou não existem.',
+      );
       const names = pending.filter((p) => ids.includes(p.id)).map((p) => p.name);
       const professionals = point.professionals.map((p) => (ids.includes(p.id) ? { ...p, accessGrantedOn: today } : p));
       return withEvent({ ...point, professionals }, actor, now, `Concedeu acesso à plataforma: ${names.join(', ')}`);
@@ -162,7 +178,12 @@ export function applyAction(point: Point, action: Action, actor: Actor, now: Dat
         'Ainda não é altura de renovar este ponto.',
       );
       checkInspection(action.inspection, today);
-      const inspection = { ...action.inspection, notes: action.inspection.notes.trim(), kind: 'renovacao' as const, recordedOn: today };
+      const inspection = {
+        ...action.inspection,
+        notes: action.inspection.notes.trim(),
+        kind: 'renovacao' as const,
+        recordedOn: today,
+      };
       const text =
         inspection.outcome === 'conforme'
           ? 'Registou vistoria de renovação conforme'

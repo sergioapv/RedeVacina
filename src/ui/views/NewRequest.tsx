@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { isEmail } from '../../domain/actions';
 import { formatDate } from '../../domain/dates';
 import { CHECKLIST, POINT_KINDS, ULS_TERRITORY } from '../../domain/reference';
 import type { PointDetails } from '../../domain/types';
-import { Attachment, Field } from '../components';
+import { Attachment, Field, Form } from '../components';
 import { useApp } from '../context';
 import { useDraft } from '../hooks';
 import { ChecklistFields, toInspection, type InspectionDraft } from './forms';
@@ -43,7 +43,8 @@ function validate(d: Draft, step: number, today: string): Errors {
   if (step === 1) {
     if (!d.date) errors.date = 'Indique a data da vistoria.';
     else if (d.date > today) errors.date = 'A data não pode ser no futuro.';
-    if (!CHECKLIST.every((_, i) => d.checked[i])) errors.checked = 'Para submeter, a vistoria tem de ter todos os pontos verificados.';
+    if (!CHECKLIST.every((_, i) => d.checked[i]))
+      errors.checked = 'Para submeter, a vistoria tem de ter todos os pontos verificados.';
   }
   return errors;
 }
@@ -89,8 +90,7 @@ export function NewRequest() {
   const focusError = () =>
     window.setTimeout(() => form.current?.querySelector<HTMLElement>('[aria-invalid="true"], .choices input')?.focus(), 0);
 
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
+  const submit = async () => {
     if (busy.current) return;
     setFailure('');
     // No último passo confirma-se tudo outra vez: o rascunho pode ser antigo.
@@ -136,13 +136,17 @@ export function NewRequest() {
 
       <ol className="steps" aria-label="Passos">
         {STEPS.map((label, i) => (
-          <li key={label} className={i === step ? 'current' : i < step ? 'done' : undefined} aria-current={i === step ? 'step' : undefined}>
+          <li
+            key={label}
+            className={i === step ? 'current' : i < step ? 'done' : undefined}
+            aria-current={i === step ? 'step' : undefined}
+          >
             <span>{label}</span>
           </li>
         ))}
       </ol>
 
-      <form ref={form} noValidate onSubmit={submit}>
+      <Form formRef={form} onSubmit={submit}>
         <h2 ref={heading} tabIndex={-1}>
           {STEPS[step]}
         </h2>
@@ -199,7 +203,11 @@ export function NewRequest() {
             <Field label="Observações (opcional)">
               {(p) => <textarea {...p} rows={3} value={draft.notes} onChange={(e) => set({ notes: e.target.value })} />}
             </Field>
-            <Attachment label="Relatório de vistoria (opcional)" value={draft.attachmentName} onChange={(attachmentName) => set({ attachmentName })} />
+            <Attachment
+              label="Relatório de vistoria (opcional)"
+              value={draft.attachmentName}
+              onChange={(attachmentName) => set({ attachmentName })}
+            />
           </>
         )}
 
@@ -242,9 +250,11 @@ export function NewRequest() {
               Anterior
             </button>
           )}
-          <button className="button">{step < 2 ? 'Continuar' : 'Submeter pedido'}</button>
+          <button type="button" className="button" onClick={submit}>
+            {step < 2 ? 'Continuar' : 'Submeter pedido'}
+          </button>
         </div>
-      </form>
+      </Form>
     </div>
   );
 }

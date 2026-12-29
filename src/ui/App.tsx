@@ -69,10 +69,7 @@ export function App() {
     return () => window.clearTimeout(timer);
   }, [toast]);
 
-  const rows = useMemo(
-    () => (points ?? []).map((point) => ({ point, derived: deriveStatus(point, today) })),
-    [points, today],
-  );
+  const rows = useMemo(() => (points ?? []).map((point) => ({ point, derived: deriveStatus(point, today) })), [points, today]);
 
   const go = useCallback(
     (name: string) => {
@@ -126,8 +123,7 @@ export function App() {
   };
 
   const mine = rows.reduce(
-    (n, { point, derived }) =>
-      n + (derived.tasks.some((t) => t.role === role && (role !== 'ULS' || point.uls === uls)) ? 1 : 0),
+    (n, { point, derived }) => n + (derived.tasks.some((t) => t.role === role && (role !== 'ULS' || point.uls === uls)) ? 1 : 0),
     0,
   );
 

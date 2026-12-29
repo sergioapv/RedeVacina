@@ -68,8 +68,8 @@ function useStored<T>(key: string, initial: T): [T, (next: T) => void, () => voi
   return [value, set, clear];
 }
 
-export const useDraft = <T,>(key: string, initial: T) => useStored(DRAFTS + key, initial);
-export const useSetting = <T,>(key: string, initial: T) => useStored(PREFIX + key, initial);
+export const useDraft = <T>(key: string, initial: T) => useStored(DRAFTS + key, initial);
+export const useSetting = <T>(key: string, initial: T) => useStored(PREFIX + key, initial);
 
 /** Rotas só com "#nome". Funciona também dentro de um iframe em sandbox. */
 export function useRoute(): [string, (name: string) => void] {

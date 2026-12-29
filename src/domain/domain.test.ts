@@ -87,7 +87,8 @@ describe('circuito', () => {
   });
 
   it('valida o pedido', () => {
-    const bad = (patch: Partial<NewPointInput>) => () => createPoint('1', { ...input('2024-01-05'), ...patch }, uls, at('2024-01-10'));
+    const bad = (patch: Partial<NewPointInput>) => () =>
+      createPoint('1', { ...input('2024-01-05'), ...patch }, uls, at('2024-01-10'));
     expect(bad({ name: '  ' })).toThrow('nome');
     expect(bad({ contactEmail: 'x' })).toThrow('e-mail');
     expect(bad({ inspection: inspection('2024-02-01') })).toThrow('futuro');

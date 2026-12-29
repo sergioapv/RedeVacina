@@ -32,11 +32,23 @@ export const ULS_TERRITORY: Record<string, { municipality: string; district: str
 
 export const ULS_NAMES = Object.keys(ULS_TERRITORY);
 export const DEFAULT_ULS = 'ULS Loures-Odivelas';
-export const DISTRICTS = [...new Set(Object.values(ULS_TERRITORY).flat().map((t) => t.district))].sort((a, b) =>
-  a.localeCompare(b, 'pt'),
-);
+export const DISTRICTS = [
+  ...new Set(
+    Object.values(ULS_TERRITORY)
+      .flat()
+      .map((t) => t.district),
+  ),
+].sort((a, b) => a.localeCompare(b, 'pt'));
 
-export const POINT_KINDS = ['Farmácia comunitária', 'Clínica', 'Consultório', 'Misericórdia', 'IPSS', 'Lar', 'Centro de enfermagem'];
+export const POINT_KINDS = [
+  'Farmácia comunitária',
+  'Clínica',
+  'Consultório',
+  'Misericórdia',
+  'IPSS',
+  'Lar',
+  'Centro de enfermagem',
+];
 
 export const JOBS = ['Enfermeiro', 'Farmacêutico', 'Médico'];
 

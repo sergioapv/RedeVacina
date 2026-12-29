@@ -82,7 +82,10 @@ function Circuit({ point, derived }: { point: Point; derived: Derived }) {
     ['Pareceres', approved ? 'done' : s === 'recusado' ? 'stopped' : 'current'],
     ['Protocolo', setup ? 'done' : s === 'aguarda_protocolo' ? 'current' : 'todo'],
     ['Acesso', granted ? 'done' : s === 'aguarda_spms' ? 'current' : 'todo'],
-    [s === 'suspenso' ? 'Suspenso' : s === 'a_renovar' || s === 'em_atraso' ? 'Renovar' : 'Ativo', s === 'suspenso' ? 'stopped' : granted ? 'current' : 'todo'],
+    [
+      s === 'suspenso' ? 'Suspenso' : s === 'a_renovar' || s === 'em_atraso' ? 'Renovar' : 'Ativo',
+      s === 'suspenso' ? 'stopped' : granted ? 'current' : 'todo',
+    ],
   ];
   return (
     <ol className="circuit" aria-label="Circuito do pedido">
@@ -119,10 +122,16 @@ function ActionPanel({ point, derived }: { point: Point; derived: Derived }) {
       <Panel title={task.kind === 'setup' ? 'Falta o protocolo ou a lista de profissionais' : task.todo}>
         {task.kind === 'opinion' && <OpinionForm point={point} />}
         {task.kind === 'answer' &&
-          ASSESSORS.filter((a) => point.opinions[a].status === 'elementos').map((a) => <AnswerForm key={a} point={point} to={a} />)}
+          ASSESSORS.filter((a) => point.opinions[a].status === 'elementos').map((a) => (
+            <AnswerForm key={a} point={point} to={a} />
+          ))}
         {task.kind === 'setup' && (
           <>
-            {point.protocol ? <p className="done-line">Protocolo assinado em {formatDate(point.protocol.signedOn)}.</p> : <ProtocolForm point={point} />}
+            {point.protocol ? (
+              <p className="done-line">Protocolo assinado em {formatDate(point.protocol.signedOn)}.</p>
+            ) : (
+              <ProtocolForm point={point} />
+            )}
             {point.professionals.length ? (
               <p className="done-line">Lista enviada: {plural(point.professionals.length, 'profissional', 'profissionais')}.</p>
             ) : (
@@ -145,7 +154,11 @@ function ActionPanel({ point, derived }: { point: Point; derived: Derived }) {
           <p>
             {t.todo}. Está com {roleName(t.role, point.uls)} {ago(t.days)}.
           </p>
-          <button type="button" className="button secondary" onClick={() => viewAs(t.role, t.role === 'ULS' ? point.uls : undefined)}>
+          <button
+            type="button"
+            className="button secondary"
+            onClick={() => viewAs(t.role, t.role === 'ULS' ? point.uls : undefined)}
+          >
             Ver como {roleName(t.role, point.uls)}
           </button>
         </div>
@@ -218,7 +231,9 @@ function Facts({ point, derived }: { point: Point; derived: Derived }) {
                 <p className="meta">
                   {p.job} · cédula {p.licence}
                 </p>
-                <p className="meta">{p.accessGrantedOn ? `Com acesso desde ${formatDate(p.accessGrantedOn)}` : 'Sem acesso à plataforma'}</p>
+                <p className="meta">
+                  {p.accessGrantedOn ? `Com acesso desde ${formatDate(p.accessGrantedOn)}` : 'Sem acesso à plataforma'}
+                </p>
               </li>
             ))}
           </ul>
@@ -259,7 +274,9 @@ function Facts({ point, derived }: { point: Point; derived: Derived }) {
           <div key={i} className="inspection">
             <p>
               <strong>{v.kind === 'inicial' ? 'Inicial' : 'Renovação'}</strong>, {formatDate(v.date)}:{' '}
-              <span className={v.outcome === 'conforme' ? undefined : 'late'}>{v.outcome === 'conforme' ? 'Conforme' : 'Não conforme'}</span>
+              <span className={v.outcome === 'conforme' ? undefined : 'late'}>
+                {v.outcome === 'conforme' ? 'Conforme' : 'Não conforme'}
+              </span>
             </p>
             {v.notes && <p className="note">{v.notes}</p>}
             {v.attachmentName && <p className="meta">Anexo: {v.attachmentName}</p>}
